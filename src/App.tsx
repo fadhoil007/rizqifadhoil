@@ -85,7 +85,7 @@ const socialLinks = [
   },
   {
     name: "Email",
-    handle: "rizqi@email.com",
+    handle: "#",
     icon: Mail,
     color: "from-emerald-400 to-teal-500",
     hoverColor: "hover:from-emerald-300 hover:to-teal-400",
