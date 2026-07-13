@@ -85,11 +85,11 @@ const socialLinks = [
   },
   {
     name: "Email",
-    handle: "#",
+    handle: "cooming soon",
     icon: Mail,
     color: "from-emerald-400 to-teal-500",
     hoverColor: "hover:from-emerald-300 hover:to-teal-400",
-    url: "mailto:rizqi@email.com",
+    url: "#",
   },
 ];
 
