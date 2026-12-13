@@ -1,0 +1,27 @@
+PORTFOLIO RIZQI FADHOIL
+=======================
+
+ISI PAKET
+- index.html                 Halaman website
+- media/                     Backsound, preview, dan tiga video lengkap
+- assets/og-preview.jpg      Gambar untuk preview link (1200 × 630 px)
+
+CARA PAKAI
+1. Ekstrak semua isi ZIP. Jangan pindahkan atau mengganti nama folder media dan assets.
+2. Buka index.html untuk mencoba di komputer, atau unggah index.html bersama kedua folder tersebut ke hosting dengan susunan yang sama. Beberapa browser mungkin membatasi media saat dibuka langsung dari file; kalau begitu gunakan server lokal atau hosting.
+3. Untuk video yang bisa digeser/seek dengan lancar, gunakan hosting yang melayani file MP4 dan mendukung HTTP byte-range (umumnya tersedia pada hosting statis).
+
+PORTFOLIO DAN PEMUATAN MEDIA
+Geser portfolio secara horizontal atau gunakan panah dan titik untuk memilih Karya 01–03. Karya 04 masih ON PROCESS. Video lengkap baru dimuat ketika pengunjung membukanya. Preview bisu dimuat saat bagian portfolio terlihat. Carousel bergerak otomatis saat animasi aktif; tombol ANIMASI dapat mematikan gerakan, sementara panah dan titik tetap bisa dipakai. Backsound akan mencoba menyala otomatis jika diizinkan browser; jika diblokir, pengunjung bisa menekan tombol musik.
+
+JASA DAN KONTAK
+Bagian PLAYER PROFILE menampilkan jasa editing video, videografi, dan pembuatan konten. Panduan jenis video, durasi, dan deadline di form hanya saran, bukan kolom wajib baru. Setelah form diisi, WhatsApp akan terbuka dengan pesan yang sudah disiapkan; tekan Kirim di WhatsApp untuk mengirimnya.
+
+PREVIEW LINK WHATSAPP / SOSIAL
+Judul, deskripsi, dan gambar preview sudah dipasang untuk:
+https://www.rizqifadhoil.my.id/
+
+Unggah/deploy ulang index.html beserta folder media dan assets ke root website tersebut. Pastikan gambar berikut bisa diakses publik setelah deploy:
+https://www.rizqifadhoil.my.id/assets/og-preview.jpg
+
+Perubahan dalam paket ini belum otomatis mengubah website yang sedang online. Aplikasi sosial dapat menyimpan cache preview lama, jadi preview baru mungkin tidak langsung muncul setelah deploy.
