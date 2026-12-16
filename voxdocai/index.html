@@ -1,49 +1,35 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id" class="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VoxDoc AI — Transkripsi Audio & Video MP4 ke Dokumen PDF & Word</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kuesioner Penelitian | Pengaruh Intensitas Penggunaan Spotify terhadap Produktivitas Mahasiswa</title>
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   
-  <!-- Google Fonts: Inter & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
   
-  <!-- jsPDF untuk Export PDF -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  
-  <!-- docx.js & FileSaver.js untuk Export Word (.docx) -->
-  <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
-
+  <!-- Tailwind Configuration -->
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
             sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
           },
           colors: {
-            brand: {
-              50: '#eef2ff',
-              100: '#e0e7ff',
-              200: '#c7d2fe',
-              300: '#a5b4fc',
-              400: '#818cf8',
-              500: '#6366f1',
-              600: '#4f46e5',
-              700: '#4338ca',
-              800: '#3730a3',
-              900: '#312e81',
-            }
+            darkbg: '#0B0B0B',
+            cardbg: '#141416',
+            accent: '#7F5AF0',
+            accentHover: '#6B46E5',
           }
         }
       }
@@ -51,1644 +37,176 @@
   </script>
 
   <style>
-    /* Custom scrollbar untuk tampilan dokumen yang bersih */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #f1f5f9;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8;
+    /* Custom subtle background glow & smooth scrolling */
+    html {
+      scroll-behavior: smooth;
+      background-color: #0B0B0B;
+      color: #F4F4F5;
     }
 
-    /* Animasi gelombang suara saat merekam atau memproses */
-    @keyframes pulseBar {
-      0%, 100% { transform: scaleY(0.35); }
-      50% { transform: scaleY(1); }
-    }
-    .wave-bar {
-      animation: pulseBar 1s ease-in-out infinite;
-      transform-origin: center;
-    }
-    .wave-bar:nth-child(2) { animation-delay: 0.15s; }
-    .wave-bar:nth-child(3) { animation-delay: 0.3s; }
-    .wave-bar:nth-child(4) { animation-delay: 0.45s; }
-    .wave-bar:nth-child(5) { animation-delay: 0.6s; }
-
-    /* Animasi dinamis untuk Dropzone */
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-5px); }
-    }
-    .dropzone-dragging .icon-float-left {
-      animation: floatSlow 1.2s ease-in-out infinite;
-    }
-    .dropzone-dragging .icon-float-right {
-      animation: floatSlow 1.2s ease-in-out 0.3s infinite;
+    body {
+      background-color: #0B0B0B;
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(127, 90, 240, 0.14) 0%, transparent 55%),
+        radial-gradient(circle at 85% 25%, rgba(127, 90, 240, 0.06) 0%, transparent 45%);
+      min-height: 100vh;
     }
 
-    /* Animasi Floating Dropdown Menu */
-    .floating-menu {
-      opacity: 0;
-      visibility: hidden;
-      transform: translateY(-6px) scale(0.98);
-      transform-origin: top center;
-      max-height: 15.5rem;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      transition: opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1),
-                  transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
-                  visibility 0.18s;
+    /* Glassmorphic Card Styling */
+    .glass-card {
+      background: rgba(20, 20, 23, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.65);
     }
-    .floating-dropdown.is-open .floating-menu {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(0) scale(1);
+
+    /* Subtle pulse animation for loading state */
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
     }
-    .floating-dropdown.is-open .floating-chevron {
-      transform: rotate(180deg);
+    .animate-pulse-soft {
+      animation: pulseSoft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-900">
+<body class="font-sans antialiased selection:bg-[#7F5AF0]/30 selection:text-white">
 
-  <!-- Toast Notification Container (Pengganti alert) -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+  <!-- Main Centered Container (Max Width 760px) -->
+  <div class="w-full max-w-[760px] mx-auto px-4 sm:px-6 py-8 sm:py-12">
 
-  <!-- Navbar / Header -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm shadow-indigo-200">
-          <i data-lucide="audio-waveform" class="w-5 h-5"></i>
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-lg tracking-tight text-slate-900">VoxDoc AI</span>
-            <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Studio</span>
+    <!-- Header Card (Glassmorphic) -->
+    <header class="glass-card rounded-2xl p-6 sm:p-8 mb-6 relative overflow-hidden">
+      <!-- Top Decorative Accent Line -->
+      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#7F5AF0] to-transparent opacity-90"></div>
+
+      <!-- Research Badge -->
+      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#7F5AF0]/15 border border-[#7F5AF0]/30 text-[#B69DF8] text-xs font-medium tracking-wide mb-5">
+        <i data-lucide="clipboard-list" class="w-3.5 h-3.5 text-[#7F5AF0]"></i>
+        <span>KUESIONER PENELITIAN AKADEMIK</span>
+      </div>
+
+      <!-- Main Title -->
+      <h1 class="text-xl sm:text-2xl md:text-[26px] font-bold text-white leading-snug tracking-tight mb-4">
+        Pengaruh Intensitas Penggunaan Spotify terhadap Produktivitas Mahasiswa Institut Bisnis dan Komunikasi Swadaya
+      </h1>
+
+      <!-- Researcher Identity & Context Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-white/10 text-sm text-zinc-300">
+        <div class="flex items-start gap-2.5">
+          <div class="p-1.5 rounded-lg bg-white/5 text-[#7F5AF0] mt-0.5 shrink-0">
+            <i data-lucide="user-check" class="w-4 h-4"></i>
           </div>
-          <p class="text-xs text-slate-500 hidden sm:block">Transkripsi Audio & Video MP4 Cerdas ke Dokumen PDF & Word</p>
+          <div>
+            <p class="text-xs text-zinc-400">Peneliti</p>
+            <p class="font-medium text-zinc-100">Rizqi Fadhoil <span class="text-zinc-400 font-normal">(NIM: 25540017)</span></p>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-2.5">
+          <div class="p-1.5 rounded-lg bg-white/5 text-[#7F5AF0] mt-0.5 shrink-0">
+            <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <p class="text-xs text-zinc-400">Program Studi</p>
+            <p class="font-medium text-zinc-100">S1 Ilmu Komunikasi &bull; Semester 3</p>
+          </div>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 sm:gap-3">
-        <button id="btn-demo-audio" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors cursor-pointer">
-          <i data-lucide="sparkles" class="w-4 h-4"></i>
-          <span>Coba Contoh Audio Demo</span>
+      <!-- Direct Fallback Action Bar -->
+      <div class="mt-6 pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs text-zinc-400">
+          <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+          <span>Data bersifat rahasia &amp; khusus untuk kepentingan akademis.</span>
+        </div>
+
+        <a 
+          href="https://docs.google.com/forms/d/e/1FAIpQLSfhy-PNRNvAJmpr2XnZD4v0LHgh1URJqoSUQSa0E69731qbQw/viewform" 
+          target="_blank" 
+          rel="noopener noreferrer"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#7F5AF0] hover:bg-[#6B46E5] active:scale-[0.99] text-white text-xs sm:text-sm font-medium transition-all duration-200 shadow-lg shadow-[#7F5AF0]/20 shrink-0"
+        >
+          <span>Buka di Tab Baru</span>
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+        </a>
+      </div>
+    </header>
+
+    <!-- Embedded Form Card Container -->
+    <main class="glass-card rounded-2xl p-2 sm:p-4 overflow-hidden relative">
+      <!-- Loading Indicator (Automatically hidden once iframe loads) -->
+      <div id="iframe-loader" class="flex flex-col items-center justify-center py-12 px-4 text-center">
+        <div class="w-10 h-10 rounded-full border-2 border-[#7F5AF0]/30 border-t-[#7F5AF0] animate-spin mb-3"></div>
+        <p class="text-sm text-zinc-300 font-medium animate-pulse-soft">Memuat formulir kuesioner...</p>
+        <p class="text-xs text-zinc-500 mt-1">Jika formulir tidak muncul, gunakan tombol "Buka di Tab Baru" di atas.</p>
+      </div>
+
+      <!-- Responsive Wrapper for Google Form Iframe -->
+      <div class="w-full rounded-xl overflow-hidden bg-white">
+        <iframe 
+          id="gform-iframe"
+          src="https://docs.google.com/forms/d/e/1FAIpQLSfhy-PNRNvAJmpr2XnZD4v0LHgh1URJqoSUQSa0E69731qbQw/viewform?embedded=true" 
+          width="640" 
+          height="2289" 
+          frameborder="0" 
+          marginheight="0" 
+          marginwidth="0"
+          class="w-full block border-0"
+          style="width: 100%; height: 2289px;"
+          title="Kuesioner Penelitian Pengaruh Intensitas Penggunaan Spotify terhadap Produktivitas Mahasiswa"
+          onload="hideLoader()"
+        >Memuat…</iframe>
+      </div>
+    </main>
+
+    <!-- Minimal Footer -->
+    <footer class="mt-8 text-center text-xs text-zinc-500 space-y-2 pb-6">
+      <div class="flex items-center justify-center gap-4 text-zinc-400">
+        <a 
+          href="https://wa.me/6281276798295" 
+          target="_blank" 
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 hover:text-[#7F5AF0] transition-colors py-1 px-2 rounded-lg"
+        >
+          <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+          <span>Kontak Peneliti: 081276798295</span>
+        </a>
+        <span class="text-zinc-700">&bull;</span>
+        <button 
+          type="button"
+          onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+          class="inline-flex items-center gap-1 hover:text-zinc-200 transition-colors py-1 px-2 rounded-lg"
+        >
+          <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+          <span>Ke Atas</span>
         </button>
       </div>
-    </div>
-  </header>
+      <p>Institut Bisnis dan Komunikasi Swadaya &bull; Tugas Mata Kuliah Metodologi Penelitian</p>
+    </footer>
 
-  <!-- Main Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+  </div>
 
-      <!-- KOLOM KIRI: Input Audio & Konfigurasi AI (5 kolom di desktop) -->
-      <section class="lg:col-span-5 flex flex-col gap-6">
-
-        <!-- Card 1: Sumber Audio (Upload / Rekam) -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="p-5 border-b border-slate-100 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
-                <i data-lucide="mic-vocal" class="w-4 h-4"></i>
-              </div>
-              <h2 class="font-semibold text-slate-900 text-base">1. Sumber Audio / Video</h2>
-            </div>
-
-            <!-- Tab Switcher: Upload vs Rekam -->
-            <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/60">
-              <button id="tab-upload" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs transition-all cursor-pointer flex items-center gap-1.5">
-                <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
-                Unggah File
-              </button>
-              <button id="tab-record" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all cursor-pointer flex items-center gap-1.5">
-                <i data-lucide="mic" class="w-3.5 h-3.5"></i>
-                Rekam Suara
-              </button>
-            </div>
-          </div>
-
-          <div class="p-5">
-            <!-- Mode A: Dropzone Upload File Selaras Tema Web -->
-            <div id="panel-upload">
-              <label id="dropzone" for="audio-file-input" class="group relative flex flex-col items-center justify-center w-full p-6 border-2 border-dashed border-slate-200 hover:border-indigo-500 rounded-2xl bg-slate-50/70 hover:bg-indigo-50/30 transition-all duration-200 cursor-pointer text-center overflow-hidden">
-                <input id="audio-file-input" type="file" accept="audio/*,video/mp4,video/webm,video/quicktime,video/x-matroska,.mp3,.wav,.m4a,.ogg,.webm,.mp4,.mov,.mkv" class="hidden" />
-
-                <!-- Overlay Interaktif Saat File Diseret (Drag-Over State) -->
-                <div id="dropzone-drag-overlay" class="pointer-events-none absolute inset-0 z-10 bg-indigo-600/95 backdrop-blur-xs text-white flex flex-col items-center justify-center p-5 opacity-0 scale-95 transition-all duration-200">
-                  <div class="w-12 h-12 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center mb-2.5 animate-bounce">
-                    <i data-lucide="arrow-down-to-line" class="w-6 h-6"></i>
-                  </div>
-                  <p class="text-sm font-bold tracking-tight">Lepaskan File di Sini</p>
-                  <p class="text-xs text-indigo-100 mt-0.5">Audio maupun Video MP4 siap diproses</p>
-                </div>
-
-                <!-- Tampilan Default Dropzone (Selaras dengan Style Web) -->
-                <div id="dropzone-default-view" class="flex flex-col items-center transition-all duration-200">
-                  <div class="relative flex items-center justify-center gap-2.5 mb-3.5">
-                    <div class="icon-float-left w-11 h-11 rounded-xl bg-white border border-slate-200 shadow-2xs flex items-center justify-center text-indigo-600 group-hover:border-indigo-200 group-hover:-translate-y-0.5 transition-all duration-200">
-                      <i data-lucide="file-audio" class="w-5 h-5"></i>
-                    </div>
-                    <div class="w-7 h-7 rounded-lg bg-indigo-50 border border-indigo-200/80 text-indigo-600 flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white group-hover:border-indigo-600 transition-colors duration-200">
-                      <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                    </div>
-                    <div class="icon-float-right w-11 h-11 rounded-xl bg-white border border-slate-200 shadow-2xs flex items-center justify-center text-slate-700 group-hover:text-indigo-600 group-hover:border-indigo-200 group-hover:-translate-y-0.5 transition-all duration-200">
-                      <i data-lucide="file-video" class="w-5 h-5"></i>
-                    </div>
-                  </div>
-
-                  <p class="text-sm font-semibold text-slate-800 group-hover:text-indigo-700 transition-colors">Seret & lepas file ke sini, atau <span class="text-indigo-600 underline decoration-indigo-300 underline-offset-2">pilih file</span></p>
-
-                  <!-- Badge Format Seragam dengan Style Web -->
-                  <div class="flex flex-wrap items-center justify-center gap-1.5 mt-2.5">
-                    <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200/80">MP4 / MOV</span>
-                    <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-white text-slate-600 border border-slate-200">MP3 / WAV</span>
-                    <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-white text-slate-600 border border-slate-200">M4A / OGG / WEBM</span>
-                  </div>
-
-                  <p class="text-[11px] text-slate-500 mt-2">Ekstraksi audio MP4 otomatis • Maks. 150MB (Video) / 20MB (Audio)</p>
-                </div>
-
-                <!-- Tampilan Ringkas Dinamis (Saat File Sudah Dimuat - Selaras Indigo/Slate) -->
-                <div id="dropzone-loaded-view" class="hidden w-full flex items-center justify-between gap-3 py-1 px-1.5 text-left transition-all duration-200">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <div id="dropzone-loaded-icon" class="w-10 h-10 rounded-xl bg-indigo-600 text-white shadow-xs flex items-center justify-center shrink-0">
-                      <i data-lucide="file-check-2" class="w-5 h-5"></i>
-                    </div>
-                    <div class="min-w-0">
-                      <p class="text-xs font-semibold text-slate-900 flex items-center gap-1.5">
-                        <span>File Media Terpasang</span>
-                        <span class="inline-block w-1.5 h-1.5 rounded-full bg-indigo-600 animate-pulse"></span>
-                      </p>
-                      <p id="dropzone-loaded-sub" class="text-[11px] text-slate-500 truncate mt-0.5">Seret file baru ke sini atau klik untuk mengganti</p>
-                    </div>
-                  </div>
-                  <span class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 group-hover:border-indigo-300 group-hover:text-indigo-600 transition-colors">
-                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                    <span>Ganti File</span>
-                  </span>
-                </div>
-              </label>
-            </div>
-
-            <!-- Mode B: Rekam Suara Mikrofon -->
-            <div id="panel-record" class="hidden">
-              <div class="flex flex-col items-center justify-center p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center">
-                <div id="record-visualizer" class="flex items-center justify-center gap-1 h-10 mb-3">
-                  <span class="w-1.5 h-6 bg-slate-300 rounded-full transition-colors"></span>
-                  <span class="w-1.5 h-8 bg-slate-300 rounded-full transition-colors"></span>
-                  <span class="w-1.5 h-10 bg-slate-300 rounded-full transition-colors"></span>
-                  <span class="w-1.5 h-7 bg-slate-300 rounded-full transition-colors"></span>
-                  <span class="w-1.5 h-5 bg-slate-300 rounded-full transition-colors"></span>
-                </div>
-
-                <div id="record-timer" class="font-mono text-2xl font-bold text-slate-800 tracking-wider mb-1">00:00</div>
-                <p id="record-status-text" class="text-xs text-slate-500 mb-4">Siap merekam dari mikrofon perangkat Anda</p>
-
-                <div class="flex items-center gap-3">
-                  <button id="btn-start-record" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition-all cursor-pointer">
-                    <i data-lucide="circle-dot" class="w-4 h-4"></i>
-                    <span>Mulai Rekam</span>
-                  </button>
-                  <button id="btn-stop-record" type="button" class="hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition-all cursor-pointer">
-                    <i data-lucide="square" class="w-4 h-4"></i>
-                    <span>Selesai Rekam</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Audio / Video Player Preview Bawaan (Muncul jika ada file / rekaman / demo) -->
-            <div id="audio-preview-card" class="hidden mt-4 p-4 rounded-2xl bg-slate-900 text-white shadow-md">
-              <div class="flex items-start justify-between gap-3 mb-3">
-                <div class="flex items-center gap-3 min-w-0">
-                  <div id="media-icon-box" class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300 shrink-0">
-                    <i data-lucide="music" class="w-5 h-5"></i>
-                  </div>
-                  <div class="min-w-0">
-                    <div class="flex items-center gap-2">
-                      <p id="audio-file-name" class="text-sm font-semibold text-white truncate">rekaman_rapat.mp3</p>
-                      <span id="media-type-badge" class="shrink-0 text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">AUDIO</span>
-                    </div>
-                    <p id="audio-file-meta" class="text-xs text-slate-400 mt-0.5">MP3 • 2.4 MB</p>
-                  </div>
-                </div>
-                <button id="btn-remove-audio" type="button" title="Hapus Media" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition-colors cursor-pointer">
-                  <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>
-              </div>
-
-              <!-- Pemutar Pratinjau Video (Muncul khusus untuk MP4 / Video) -->
-              <div id="video-player-wrapper" class="hidden mb-2 rounded-xl overflow-hidden bg-black border border-slate-800">
-                <video id="preview-video-element" controls playsinline class="w-full max-h-56 object-contain mx-auto"></video>
-              </div>
-
-              <!-- Custom Audio Controls (Muncul untuk file Audio / Rekaman) -->
-              <div id="audio-player-wrapper">
-                <audio id="hidden-audio-element" class="hidden"></audio>
-                <div class="flex items-center gap-3">
-                  <button id="btn-play-pause" type="button" class="w-9 h-9 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer">
-                    <i id="icon-play-pause" data-lucide="play" class="w-4 h-4 ml-0.5"></i>
-                  </button>
-                  <div class="flex-1 flex flex-col gap-1">
-                    <input id="audio-progress" type="range" min="0" max="100" value="0" class="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-500" />
-                    <div class="flex justify-between text-[11px] font-mono text-slate-400">
-                      <span id="audio-current-time">00:00</span>
-                      <span id="audio-duration">00:00</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Card 2: Pengaturan Transkripsi AI -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-visible">
-          <div class="p-5 border-b border-slate-100 flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
-              <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
-            </div>
-            <h2 class="font-semibold text-slate-900 text-base">2. Pengaturan Transkripsi</h2>
-          </div>
-
-          <div class="p-5 flex flex-col gap-4">
-            <!-- Bahasa Audio (Floating Dropdown) -->
-            <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Bahasa Audio</label>
-              <input type="hidden" id="setting-language" value="auto" />
-              <div class="floating-dropdown relative" data-dropdown="language">
-                <button type="button" class="floating-trigger w-full px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-indigo-300 bg-white text-sm font-medium text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 focus:outline-none flex items-center justify-between gap-2 transition-all cursor-pointer">
-                  <span class="flex items-center gap-2 truncate">
-                    <i data-lucide="globe" class="w-4 h-4 text-indigo-600 shrink-0"></i>
-                    <span class="floating-selected-label truncate">Deteksi Otomatis (Rekomendasi)</span>
-                  </span>
-                  <i data-lucide="chevron-down" class="floating-chevron w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0"></i>
-                </button>
-
-                <div class="floating-menu absolute left-0 right-0 top-full mt-2 z-40 bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200/90 shadow-xl shadow-slate-900/10 p-1.5 flex flex-col gap-0.5">
-                  <button type="button" data-value="auto" data-label="Deteksi Otomatis (Rekomendasi)" class="floating-option is-selected w-full px-3 py-2 rounded-xl text-left text-sm flex items-center justify-between gap-2 bg-indigo-50/80 text-indigo-700 font-semibold transition-colors cursor-pointer">
-                    <div>
-                      <span class="block">Deteksi Otomatis (Rekomendasi)</span>
-                      <span class="block text-[11px] font-normal text-indigo-600/80">AI mengenali bahasa secara otomatis</span>
-                    </div>
-                    <i data-lucide="check" class="option-check w-4 h-4 text-indigo-600 shrink-0"></i>
-                  </button>
-                  <button type="button" data-value="id" data-label="Bahasa Indonesia" class="floating-option w-full px-3 py-2 rounded-xl text-left text-sm flex items-center justify-between gap-2 text-slate-700 hover:bg-slate-50 font-medium transition-colors cursor-pointer">
-                    <span>Bahasa Indonesia</span>
-                    <i data-lucide="check" class="option-check hidden w-4 h-4 text-indigo-600 shrink-0"></i>
-                  </button>
-                  <button type="button" data-value="en" data-label="Bahasa Inggris (English)" class="floating-option w-full px-3 py-2 rounded-xl text-left text-sm flex items-center justify-between gap-2 text-slate-700 hover:bg-slate-50 font-medium transition-colors cursor-pointer">
-                    <span>Bahasa Inggris (English)</span>
-                    <i data-lucide="check" class="option-check hidden w-4 h-4 text-indigo-600 shrink-0"></i>
-                  </button>
-                  <button type="button" data-value="id-en" data-label="Campuran (Indonesia & Inggris)" class="floating-option w-full px-3 py-2 rounded-xl text-left text-sm flex items-center justify-between gap-2 text-slate-700 hover:bg-slate-50 font-medium transition-colors cursor-pointer">
-                    <span>Campuran (Indonesia & Inggris)</span>
-                    <i data-lucide="check" class="option-check hidden w-4 h-4 text-indigo-600 shrink-0"></i>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Pilihan Gaya Ringkasan Eksekutif (Floating Dropdown) -->
-            <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Pilihan Ringkasan Eksekutif</label>
-              <input type="hidden" id="setting-summary-style" value="brief" />
-              <div class="floating-dropdown relative" data-dropdown="summary-style">
-                <button type="button" class="floating-trigger w-full px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-indigo-300 bg-white text-sm font-medium text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 focus:outline-none flex items-center justify-between gap-2 transition-all cursor-pointer">
-                  <span class="flex items-center gap-2 truncate">
-                    <i data-lucide="align-left" class="w-4 h-4 text-indigo-600 shrink-0"></i>
-                    <span class="floating-selected-label truncate">Ringkasan Singkat (2–3 Kalimat Paragraf)</span>
-                  </span>
-                  <i data-lucide="chevron-down" class="floating-chevron w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0"></i>
-                </button>
-
-                <div class="floating-menu absolute left-0 right-0 top-full mt-2 z-40 bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200/90 shadow-xl shadow-slate-900/10 p-1.5 flex flex-col gap-0.5">
-                  <button type="button" data-value="brief" data-label="Ringkasan Singkat (2–3 Kalimat Paragraf)" class="floating-option is-selected w-full px-3 py-2 rounded-xl text-left text-sm flex items-center justify-between gap-2 bg-indigo-50/80 text-indigo-700 font-semibold transition-colors cursor-pointer">
-                    <div>
-                      <span class="block">Ringkasan Singkat</span>
-                      <span class="block text-[11px] font-normal text-indigo-600/80">Paragraf padat 2–3 kalimat</span>
-                    </div>
-                    <i data-lucide="check" class="option-check w-4 h-4 text-indigo-600 shrink-0"></i>
-                  </button>
-                  <button type="button" data-value="bullets" data-label="Poin-Poin Utama (Bullet Points)" class="floating-option w-full px-3 py-2 rounded-xl text-left text-sm flex items-center justify-between gap-2 text-slate-700 hover:bg-slate-50 font-medium transition-colors cursor-pointer">
-                    <div>
-                      <span class="block">Poin-Poin Utama (Bullet Points)</span>
-                      <span class="block text-[11px] font-normal text-slate-500">Daftar intisari untuk bacaan cepat</span>
-                    </div>
-                    <i data-lucide="check" class="option-check hidden w-4 h-4 text-indigo-600 shrink-0"></i>
-                  </button>
-                  <button type="button" data-value="detailed" data-label="Ringkasan Mendalam & Terstruktur" class="floating-option w-full px-3 py-2 rounded-xl text-left text-sm flex items-center justify-between gap-2 text-slate-700 hover:bg-slate-50 font-medium transition-colors cursor-pointer">
-                    <div>
-                      <span class="block">Ringkasan Mendalam & Terstruktur</span>
-                      <span class="block text-[11px] font-normal text-slate-500">Penjelasan komprehensif 2–3 paragraf</span>
-                    </div>
-                    <i data-lucide="check" class="option-check hidden w-4 h-4 text-indigo-600 shrink-0"></i>
-                  </button>
-                  <button type="button" data-value="action" data-label="Fokus Keputusan & Tindak Lanjut (Action Items)" class="floating-option w-full px-3 py-2 rounded-xl text-left text-sm flex items-center justify-between gap-2 text-slate-700 hover:bg-slate-50 font-medium transition-colors cursor-pointer">
-                    <div>
-                      <span class="block">Fokus Keputusan & Action Items</span>
-                      <span class="block text-[11px] font-normal text-slate-500">Daftar kesepakatan & tindak lanjut</span>
-                    </div>
-                    <i data-lucide="check" class="option-check hidden w-4 h-4 text-indigo-600 shrink-0"></i>
-                  </button>
-                  <div class="my-1 border-t border-slate-100"></div>
-                  <button type="button" data-value="none" data-label="Tanpa Ringkasan (Hanya Transkrip)" class="floating-option w-full px-3 py-2 rounded-xl text-left text-sm flex items-center justify-between gap-2 text-slate-600 hover:bg-slate-50 font-medium transition-colors cursor-pointer">
-                    <span>Tanpa Ringkasan (Hanya Transkrip)</span>
-                    <i data-lucide="check" class="option-check hidden w-4 h-4 text-indigo-600 shrink-0"></i>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Toggle Speaker Diarization -->
-            <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-              <div class="pr-3">
-                <span class="block text-sm font-semibold text-slate-900">Deteksi Pembicara</span>
-                <span class="block text-xs text-slate-500">Pisahkan dialog berdasarkan pembicara (Pembicara 1, 2, dst.)</span>
-              </div>
-              <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                <input id="setting-diarization" type="checkbox" checked class="sr-only peer">
-                <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
-              </label>
-            </div>
-
-            <!-- Tombol Proses AI -->
-            <button id="btn-transcribe" type="button" disabled class="mt-1 w-full py-3.5 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-sm shadow-indigo-200 flex items-center justify-center gap-2.5 transition-all cursor-pointer">
-              <i data-lucide="wand-2" class="w-4 h-4"></i>
-              <span id="btn-transcribe-text">Mulai Transkripsi AI</span>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- KOLOM KANAN: Editor Dokumen & Export PDF / Word (7 kolom di desktop) -->
-      <section class="lg:col-span-7 flex flex-col gap-4">
-        
-        <!-- Toolbar Export & Aksi Dokumen -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2">
-            <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">
-              <i data-lucide="file-text" class="w-3.5 h-3.5 text-indigo-600"></i>
-              Editor Dokumen
-            </span>
-            <span id="word-count-badge" class="text-xs text-slate-500 font-medium">0 kata</span>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="btn-copy-text" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-              <span>Salin Teks</span>
-            </button>
-
-            <button id="btn-export-docx" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer">
-              <i data-lucide="file-type-2" class="w-3.5 h-3.5"></i>
-              <span>Download Word (.DOCX)</span>
-            </button>
-
-            <button id="btn-export-pdf" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer">
-              <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
-              <span>Download PDF</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Kertas Dokumen Interaktif (Editable) -->
-        <div class="relative bg-white rounded-2xl border border-slate-200 shadow-sm min-h-[620px] flex flex-col overflow-hidden">
-          
-          <!-- Loading Overlay saat AI bekerja -->
-          <div id="loading-overlay" class="hidden absolute inset-0 z-20 bg-white/95 backdrop-blur-xs flex flex-col items-center justify-center p-8 text-center">
-            <div class="w-14 h-14 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 mb-4">
-              <i data-lucide="loader-2" class="w-7 h-7 animate-spin"></i>
-            </div>
-            <h3 class="text-base font-bold text-slate-900">Menganalisis & Mentranskrip Audio...</h3>
-            <p id="loading-subtext" class="text-sm text-slate-500 max-w-md mt-1.5">AI sedang mengenali ucapan, memisahkan pembicara, dan menyusun struktur dokumen Anda.</p>
-          </div>
-
-          <!-- Kop / Header Dokumen Editable -->
-          <div class="p-6 sm:p-8 border-b border-slate-200 bg-slate-50/50">
-            <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-widest text-indigo-600 mb-2">
-              <span>DOKUMEN TRANSKRIPSI RESMI</span>
-              <span>VOXDOC AI STUDIO BY RIZQIFADHOIL</span>
-            </div>
-
-            <input id="doc-title" type="text" value="Transkrip Rekaman Audio" placeholder="Masukkan Judul Dokumen..." class="w-full text-xl sm:text-2xl font-bold text-slate-900 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-600 focus:outline-none pb-1 transition-colors" />
-
-            <!-- Metadata Grid Editable -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4 pt-4 border-t border-slate-200/80 text-xs">
-              <div>
-                <label class="block text-slate-400 font-medium mb-0.5">Tanggal Dokumen</label>
-                <input id="doc-date" type="text" class="w-full font-semibold text-slate-700 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none py-0.5" />
-              </div>
-              <div>
-                <label class="block text-slate-400 font-medium mb-0.5">Pembicara / Peserta</label>
-                <input id="doc-speakers" type="text" value="Pembicara 1, Pembicara 2" class="w-full font-semibold text-slate-700 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none py-0.5" />
-              </div>
-              <div>
-                <label class="block text-slate-400 font-medium mb-0.5">Kategori / Format</label>
-                <input id="doc-category" type="text" value="Transkrip Lengkap" class="w-full font-semibold text-slate-700 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none py-0.5" />
-              </div>
-            </div>
-          </div>
-
-          <!-- Empty State sebelum ada transkrip -->
-          <div id="editor-empty-state" class="flex-1 flex flex-col items-center justify-center p-8 text-center">
-            <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-4">
-              <i data-lucide="file-signature" class="w-8 h-8"></i>
-            </div>
-            <h3 class="text-base font-semibold text-slate-800">Belum Ada Hasil Transkripsi</h3>
-            <p class="text-sm text-slate-500 max-w-md mt-1.5 leading-relaxed">
-              Unggah file audio di panel kiri, rekam suara langsung, atau klik tombol <strong class="text-indigo-600 font-semibold">Coba Contoh Audio Demo</strong> untuk melihat AI menyusun dokumen siap ekspor.
-            </p>
-          </div>
-
-          <!-- Area Konten Editable -->
-          <div id="editor-active-area" class="hidden flex-1 flex flex-col p-6 sm:p-8 gap-6">
-            <!-- Ringkasan Eksekutif -->
-            <div id="summary-box" class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-100">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-800">
-                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                  <span>Ringkasan Eksekutif</span>
-                </div>
-                <div class="flex items-center gap-1.5">
-                  <input type="hidden" id="quick-summary-style" value="brief" />
-                  <div class="floating-dropdown relative" data-dropdown="quick-summary">
-                    <button type="button" title="Ubah gaya ringkasan" class="floating-trigger inline-flex items-center gap-1.5 text-[11px] font-semibold text-indigo-800 bg-white hover:bg-indigo-50/80 border border-indigo-200 rounded-lg px-2.5 py-1 shadow-2xs focus:outline-none focus:border-indigo-500 transition-all cursor-pointer">
-                      <span class="floating-selected-label">Singkat (Paragraf)</span>
-                      <i data-lucide="chevron-down" class="floating-chevron w-3 h-3 text-indigo-500 transition-transform duration-200"></i>
-                    </button>
-
-                    <div class="floating-menu absolute right-0 top-full mt-1.5 w-56 z-40 bg-white/95 backdrop-blur-md rounded-xl border border-slate-200 shadow-xl shadow-slate-900/10 p-1 flex flex-col gap-0.5 text-left">
-                      <button type="button" data-value="brief" data-label="Singkat (Paragraf)" class="floating-option is-selected w-full px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between bg-indigo-50 text-indigo-700 font-semibold transition-colors cursor-pointer">
-                        <span>Singkat (Paragraf)</span>
-                        <i data-lucide="check" class="option-check w-3.5 h-3.5 text-indigo-600"></i>
-                      </button>
-                      <button type="button" data-value="bullets" data-label="Poin Utama" class="floating-option w-full px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between text-slate-700 hover:bg-slate-50 font-medium transition-colors cursor-pointer">
-                        <span>Poin Utama</span>
-                        <i data-lucide="check" class="option-check hidden w-3.5 h-3.5 text-indigo-600"></i>
-                      </button>
-                      <button type="button" data-value="detailed" data-label="Mendalam" class="floating-option w-full px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between text-slate-700 hover:bg-slate-50 font-medium transition-colors cursor-pointer">
-                        <span>Mendalam</span>
-                        <i data-lucide="check" class="option-check hidden w-3.5 h-3.5 text-indigo-600"></i>
-                      </button>
-                      <button type="button" data-value="action" data-label="Action Items" class="floating-option w-full px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between text-slate-700 hover:bg-slate-50 font-medium transition-colors cursor-pointer">
-                        <span>Action Items</span>
-                        <i data-lucide="check" class="option-check hidden w-3.5 h-3.5 text-indigo-600"></i>
-                      </button>
-                    </div>
-                  </div>
-
-                  <button id="btn-regen-summary" type="button" class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition-colors cursor-pointer">
-                    <i data-lucide="refresh-cw" class="w-3 h-3"></i>
-                    <span>Ringkas Ulang</span>
-                  </button>
-                </div>
-              </div>
-              <textarea id="doc-summary" rows="4" placeholder="Ringkasan eksekutif akan muncul di sini..." class="w-full text-sm text-slate-700 leading-relaxed bg-transparent resize-y focus:outline-none"></textarea>
-            </div>
-
-            <!-- Isi Transkrip Utama -->
-            <div class="flex-1 flex flex-col">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Isi Transkrip & Catatan (Dapat Diedit Langsung)</span>
-                <span class="text-[11px] text-slate-400">Klik teks di bawah untuk menyunting</span>
-              </div>
-              <textarea id="doc-content" rows="16" placeholder="Hasil transkrip lengkap..." class="w-full flex-1 text-sm sm:text-[15px] text-slate-800 leading-relaxed bg-transparent resize-y focus:outline-none font-normal"></textarea>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-    </div>
-  </main>
-
+  <!-- Initialize Lucide Icons & Iframe Load Handler -->
   <script>
-    // Inisialisasi Lucide Icons
-    lucide.createIcons();
-
-    // Deteksi apakah berjalan di iframe preview terisolasi (bukan hosting publik)
-    const IS_SANDBOX_PREVIEW =
-      window.location.protocol === 'about:' ||
-      window.location.protocol === 'blob:' ||
-      window.location.hostname.includes('googleusercontent.com') ||
-      window.location.hostname.includes('webcontainer');
-
-    // =========================================================================
-    // STATE APLIKASI & REFERENSI ELEMEN DOM
-    // =========================================================================
-    const state = {
-      audioFile: null,
-      audioBase64: null,
-      audioMimeType: null,
-      audioUrl: null,
-      isVideo: false,
-      mediaRecorder: null,
-      recordedChunks: [],
-      isRecording: false,
-      recordInterval: null,
-      recordSeconds: 0,
-      hasTranscript: false
-    };
-
-    const el = {
-      toastContainer: document.getElementById('toast-container'),
-      btnDemoAudio: document.getElementById('btn-demo-audio'),
-      tabUpload: document.getElementById('tab-upload'),
-      tabRecord: document.getElementById('tab-record'),
-      panelUpload: document.getElementById('panel-upload'),
-      panelRecord: document.getElementById('panel-record'),
-      dropzone: document.getElementById('dropzone'),
-      fileInput: document.getElementById('audio-file-input'),
-      dropzoneDragOverlay: document.getElementById('dropzone-drag-overlay'),
-      dropzoneDefaultView: document.getElementById('dropzone-default-view'),
-      dropzoneLoadedView: document.getElementById('dropzone-loaded-view'),
-      dropzoneLoadedSub: document.getElementById('dropzone-loaded-sub'),
-      recordVisualizer: document.getElementById('record-visualizer'),
-      recordTimer: document.getElementById('record-timer'),
-      recordStatusText: document.getElementById('record-status-text'),
-      btnStartRecord: document.getElementById('btn-start-record'),
-      btnStopRecord: document.getElementById('btn-stop-record'),
-      audioPreviewCard: document.getElementById('audio-preview-card'),
-      mediaIconBox: document.getElementById('media-icon-box'),
-      audioFileName: document.getElementById('audio-file-name'),
-      mediaTypeBadge: document.getElementById('media-type-badge'),
-      audioFileMeta: document.getElementById('audio-file-meta'),
-      btnRemoveAudio: document.getElementById('btn-remove-audio'),
-      videoPlayerWrapper: document.getElementById('video-player-wrapper'),
-      previewVideo: document.getElementById('preview-video-element'),
-      audioPlayerWrapper: document.getElementById('audio-player-wrapper'),
-      hiddenAudio: document.getElementById('hidden-audio-element'),
-      btnPlayPause: document.getElementById('btn-play-pause'),
-      iconPlayPause: document.getElementById('icon-play-pause'),
-      audioProgress: document.getElementById('audio-progress'),
-      audioCurrentTime: document.getElementById('audio-current-time'),
-      audioDuration: document.getElementById('audio-duration'),
-      settingLanguage: document.getElementById('setting-language'),
-      settingSummaryStyle: document.getElementById('setting-summary-style'),
-      settingDiarization: document.getElementById('setting-diarization'),
-      btnTranscribe: document.getElementById('btn-transcribe'),
-      btnTranscribeText: document.getElementById('btn-transcribe-text'),
-      wordCountBadge: document.getElementById('word-count-badge'),
-      btnCopyText: document.getElementById('btn-copy-text'),
-      btnExportDocx: document.getElementById('btn-export-docx'),
-      btnExportPdf: document.getElementById('btn-export-pdf'),
-      loadingOverlay: document.getElementById('loading-overlay'),
-      loadingSubtext: document.getElementById('loading-subtext'),
-      docTitle: document.getElementById('doc-title'),
-      docDate: document.getElementById('doc-date'),
-      docSpeakers: document.getElementById('doc-speakers'),
-      docCategory: document.getElementById('doc-category'),
-      editorEmptyState: document.getElementById('editor-empty-state'),
-      editorActiveArea: document.getElementById('editor-active-area'),
-      summaryBox: document.getElementById('summary-box'),
-      quickSummaryStyle: document.getElementById('quick-summary-style'),
-      btnRegenSummary: document.getElementById('btn-regen-summary'),
-      docSummary: document.getElementById('doc-summary'),
-      docContent: document.getElementById('doc-content')
-    };
-
-    // =========================================================================
-    // UTILITAS UI & TOAST NOTIFICATION
-    // =========================================================================
-    function setFloatingDropdownValue(dropdownName, value) {
-      const container = document.querySelector(`.floating-dropdown[data-dropdown="${dropdownName}"]`);
-      if (!container) return;
-
-      const hiddenInput = container.parentElement.querySelector('input[type="hidden"]');
-      const labelEl = container.querySelector('.floating-selected-label');
-      const options = container.querySelectorAll('.floating-option');
-
-      options.forEach(opt => {
-        const isMatch = opt.dataset.value === value;
-        const checkIcon = opt.querySelector('.option-check');
-        opt.classList.toggle('is-selected', isMatch);
-
-        if (isMatch) {
-          opt.classList.add('bg-indigo-50/80', 'text-indigo-700', 'font-semibold');
-          opt.classList.remove('text-slate-700', 'text-slate-600', 'hover:bg-slate-50', 'font-medium');
-          if (checkIcon) checkIcon.classList.remove('hidden');
-          if (labelEl) labelEl.textContent = opt.dataset.label || opt.textContent.trim();
-          if (hiddenInput) {
-            hiddenInput.value = value;
-            hiddenInput.dispatchEvent(new Event('change'));
-          }
-        } else {
-          opt.classList.remove('bg-indigo-50/80', 'text-indigo-700', 'font-semibold');
-          opt.classList.add('text-slate-700', 'hover:bg-slate-50', 'font-medium');
-          if (checkIcon) checkIcon.classList.add('hidden');
-        }
-      });
-    }
-
-    function initFloatingDropdowns() {
-      const dropdowns = document.querySelectorAll('.floating-dropdown');
-
-      dropdowns.forEach(dropdown => {
-        const trigger = dropdown.querySelector('.floating-trigger');
-        const options = dropdown.querySelectorAll('.floating-option');
-
-        trigger.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const wasOpen = dropdown.classList.contains('is-open');
-          // Tutup semua dropdown lain terlebih dahulu
-          dropdowns.forEach(d => d.classList.remove('is-open'));
-          if (!wasOpen) {
-            dropdown.classList.add('is-open');
-          }
-        });
-
-        options.forEach(opt => {
-          opt.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const val = opt.dataset.value;
-            const name = dropdown.dataset.dropdown;
-            setFloatingDropdownValue(name, val);
-            dropdown.classList.remove('is-open');
-
-            // Sinkronisasi dua arah antara Pengaturan Ringkasan & Quick Summary di Editor
-            if (name === 'summary-style' && val !== 'none') {
-              setFloatingDropdownValue('quick-summary', val);
-            } else if (name === 'quick-summary') {
-              setFloatingDropdownValue('summary-style', val);
-            }
-          });
-        });
-      });
-
-      // Tutup dropdown saat klik di luar atau menekan tombol Escape
-      document.addEventListener('click', () => {
-        dropdowns.forEach(d => d.classList.remove('is-open'));
-      });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          dropdowns.forEach(d => d.classList.remove('is-open'));
-        }
-      });
-    }
-
-    initFloatingDropdowns();
-
-    function showToast(message, type = 'info') {
-      const colors = {
-        success: 'bg-emerald-950 text-emerald-50 border-emerald-800',
-        error: 'bg-rose-950 text-rose-50 border-rose-800',
-        info: 'bg-slate-900 text-white border-slate-800'
-      };
-      const icons = {
-        success: 'check-circle-2',
-        error: 'alert-circle',
-        info: 'info'
-      };
-
-      const toast = document.createElement('div');
-      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
-      toast.innerHTML = `
-        <i data-lucide="${icons[type] || icons.info}" class="w-4 h-4 shrink-0"></i>
-        <span class="flex-1 leading-snug">${message}</span>
-      `;
-      el.toastContainer.appendChild(toast);
-      lucide.createIcons({ nodes: [toast] });
-
-      requestAnimationFrame(() => {
-        toast.classList.remove('translate-y-2', 'opacity-0');
-      });
-
-      setTimeout(() => {
-        toast.classList.add('translate-y-2', 'opacity-0');
-        setTimeout(() => toast.remove(), 300);
-      }, 4200);
-    }
-
-    function formatFileSize(bytes) {
-      if (!bytes) return '0 B';
-      const k = 1024;
-      const sizes = ['B', 'KB', 'MB', 'GB'];
-      const i = Math.floor(Math.log(bytes) / Math.log(k));
-      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-    }
-
-    function formatSeconds(sec) {
-      if (!isFinite(sec) || sec < 0) return '00:00';
-      const m = Math.floor(sec / 60).toString().padStart(2, '0');
-      const s = Math.floor(sec % 60).toString().padStart(2, '0');
-      return `${m}:${s}`;
-    }
-
-    function updateWordCount() {
-      const text = (el.docContent.value || '').trim();
-      const words = text ? text.split(/\s+/).length : 0;
-      el.wordCountBadge.textContent = `${words} kata`;
-    }
-
-    // Set default tanggal dokumen hari ini
-    el.docDate.value = new Date().toLocaleDateString('id-ID', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric'
-    });
-
-    // =========================================================================
-    // TAB SWITCHER (UNGGAH VS REKAM)
-    // =========================================================================
-    el.tabUpload.addEventListener('click', () => {
-      el.tabUpload.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs transition-all cursor-pointer flex items-center gap-1.5';
-      el.tabRecord.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all cursor-pointer flex items-center gap-1.5';
-      el.panelUpload.classList.remove('hidden');
-      el.panelRecord.classList.add('hidden');
-    });
-
-    el.tabRecord.addEventListener('click', () => {
-      el.tabRecord.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs transition-all cursor-pointer flex items-center gap-1.5';
-      el.tabUpload.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all cursor-pointer flex items-center gap-1.5';
-      el.panelRecord.classList.remove('hidden');
-      el.panelUpload.classList.add('hidden');
-    });
-
-    // =========================================================================
-    // EKSTRAKSI AUDIO DARI VIDEO MP4 & KONVERSI BASE64
-    // =========================================================================
-    function encodeWavMono16k(audioBuffer) {
-      const targetRate = 16000;
-      const ratio = audioBuffer.sampleRate / targetRate;
-      const newLength = Math.floor(audioBuffer.length / ratio);
-      const numChannels = audioBuffer.numberOfChannels;
-
-      const samples = new Float32Array(newLength);
-      for (let i = 0; i < newLength; i++) {
-        const srcIdx = Math.min(Math.floor(i * ratio), audioBuffer.length - 1);
-        let sum = 0;
-        for (let ch = 0; ch < numChannels; ch++) {
-          sum += audioBuffer.getChannelData(ch)[srcIdx];
-        }
-        samples[i] = sum / numChannels;
+    // Render Lucide icons safely
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
       }
+    });
 
-      const buffer = new ArrayBuffer(44 + samples.length * 2);
-      const view = new DataView(buffer);
-      const writeString = (offset, str) => {
-        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
-      };
-
-      writeString(0, 'RIFF');
-      view.setUint32(4, 36 + samples.length * 2, true);
-      writeString(8, 'WAVE');
-      writeString(12, 'fmt ');
-      view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true);
-      view.setUint16(22, 1, true);
-      view.setUint32(24, targetRate, true);
-      view.setUint32(28, targetRate * 2, true);
-      view.setUint16(32, 2, true);
-      view.setUint16(34, 16, true);
-      writeString(36, 'data');
-      view.setUint32(40, samples.length * 2, true);
-
-      let offset = 44;
-      for (let i = 0; i < samples.length; i++, offset += 2) {
-        const s = Math.max(-1, Math.min(1, samples[i]));
-        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
-      }
-
-      return new Blob([buffer], { type: 'audio/wav' });
-    }
-
-    function blobToBase64(blob) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          const result = reader.result || '';
-          const base64 = result.split(',')[1] || '';
-          resolve(base64);
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
-      });
-    }
-
-    async function extractAudioFromVideoBlob(videoBlob) {
-      const arrayBuffer = await videoBlob.arrayBuffer();
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      const audioCtx = new AudioCtx();
-      try {
-        const decoded = await audioCtx.decodeAudioData(arrayBuffer);
-        const wavBlob = encodeWavMono16k(decoded);
-        return wavBlob;
-      } finally {
-        await audioCtx.close();
+    // Hide loading placeholder when Google Form finishes loading
+    function hideLoader() {
+      var loader = document.getElementById('iframe-loader');
+      if (loader) {
+        loader.style.display = 'none';
       }
     }
 
-    // =========================================================================
-    // PENANGANAN FILE MEDIA (UPLOAD, DRAG-AND-DROP, REKAMAN, DEMO)
-    // =========================================================================
-    async function setActiveMedia(fileOrBlob, fileName, mimeType) {
-      const lowerName = (fileName || 'media').toLowerCase();
-      const isVideo = (mimeType && mimeType.startsWith('video/')) ||
-        /\.(mp4|mov|mkv|webm)$/i.test(lowerName) && !(mimeType && mimeType.startsWith('audio/'));
-
-      const maxBytes = isVideo ? 150 * 1024 * 1024 : 20 * 1024 * 1024;
-      if (fileOrBlob.size > maxBytes) {
-        showToast(`Ukuran file melebihi batas maksimal (${isVideo ? '150MB untuk video' : '20MB untuk audio'}).`, 'error');
-        return;
-      }
-
-      if (state.audioUrl) {
-        URL.revokeObjectURL(state.audioUrl);
-      }
-
-      state.audioFile = fileOrBlob;
-      state.isVideo = isVideo;
-      state.audioUrl = URL.createObjectURL(fileOrBlob);
-
-      // Update UI Dropzone & Preview Card
-      el.dropzoneDefaultView.classList.add('hidden');
-      el.dropzoneLoadedView.classList.remove('hidden');
-      el.dropzone.classList.add('bg-indigo-50/40', 'border-indigo-300');
-      el.dropzoneLoadedSub.textContent = `${fileName} (${formatFileSize(fileOrBlob.size)})`;
-
-      el.audioPreviewCard.classList.remove('hidden');
-      el.audioFileName.textContent = fileName;
-      const extLabel = (fileName.split('.').pop() || (isVideo ? 'MP4' : 'AUDIO')).toUpperCase();
-      el.audioFileMeta.textContent = `${extLabel} • ${formatFileSize(fileOrBlob.size)}`;
-      el.mediaTypeBadge.textContent = isVideo ? `VIDEO ${extLabel}` : `AUDIO ${extLabel}`;
-
-      if (isVideo) {
-        el.mediaIconBox.innerHTML = '<i data-lucide="video" class="w-5 h-5"></i>';
-        el.videoPlayerWrapper.classList.remove('hidden');
-        el.audioPlayerWrapper.classList.add('hidden');
-        el.hiddenAudio.pause();
-        el.previewVideo.src = state.audioUrl;
-      } else {
-        el.mediaIconBox.innerHTML = '<i data-lucide="music" class="w-5 h-5"></i>';
-        el.videoPlayerWrapper.classList.add('hidden');
-        el.audioPlayerWrapper.classList.remove('hidden');
-        el.previewVideo.pause();
-        el.previewVideo.removeAttribute('src');
-        el.hiddenAudio.src = state.audioUrl;
-        el.audioProgress.value = 0;
-        el.audioCurrentTime.textContent = '00:00';
-        el.audioDuration.textContent = '00:00';
-        el.iconPlayPause.setAttribute('data-lucide', 'play');
-      }
-      lucide.createIcons({ nodes: [el.audioPreviewCard] });
-
-      // Siapkan payload audio untuk Gemini API
-      el.btnTranscribe.disabled = true;
-      el.btnTranscribeText.textContent = isVideo ? 'Mengekstrak Audio MP4...' : 'Menyiapkan Audio...';
-
-      try {
-        let payloadBlob = fileOrBlob;
-        let payloadMime = mimeType || 'audio/mp3';
-
-        if (isVideo) {
-          payloadBlob = await extractAudioFromVideoBlob(fileOrBlob);
-          payloadMime = 'audio/wav';
-          showToast('Trek audio dari video MP4 berhasil diekstrak dan siap ditranskrip.', 'success');
-        } else {
-          showToast(`File "${fileName}" berhasil dimuat.`, 'success');
-        }
-
-        state.audioBase64 = await blobToBase64(payloadBlob);
-        state.audioMimeType = payloadMime;
-        el.btnTranscribe.disabled = false;
-        el.btnTranscribeText.textContent = 'Mulai Transkripsi AI';
-      } catch (err) {
-        console.error('Media processing error:', err);
-        state.audioBase64 = null;
-        el.btnTranscribe.disabled = true;
-        el.btnTranscribeText.textContent = 'Mulai Transkripsi AI';
-        showToast('Gagal mengekstrak audio dari file video ini. Pastikan video memiliki trek suara.', 'error');
-      }
-    }
-
-    function clearActiveMedia() {
-      if (state.audioUrl) {
-        URL.revokeObjectURL(state.audioUrl);
-      }
-      state.audioFile = null;
-      state.audioBase64 = null;
-      state.audioMimeType = null;
-      state.audioUrl = null;
-      state.isVideo = false;
-
-      el.hiddenAudio.pause();
-      el.hiddenAudio.removeAttribute('src');
-      el.previewVideo.pause();
-      el.previewVideo.removeAttribute('src');
-
-      el.fileInput.value = '';
-      el.audioPreviewCard.classList.add('hidden');
-      el.dropzoneLoadedView.classList.add('hidden');
-      el.dropzoneDefaultView.classList.remove('hidden');
-      el.dropzone.classList.remove('bg-indigo-50/40', 'border-indigo-300');
-      el.btnTranscribe.disabled = true;
-      el.btnTranscribeText.textContent = 'Mulai Transkripsi AI';
-    }
-
-    el.fileInput.addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (file) {
-        setActiveMedia(file, file.name, file.type);
-      }
-    });
-
-    el.btnRemoveAudio.addEventListener('click', () => {
-      clearActiveMedia();
-      showToast('File media dihapus.', 'info');
-    });
-
-    // Drag & Drop Events pada Dropzone
-    ['dragenter', 'dragover'].forEach(evtName => {
-      el.dropzone.addEventListener(evtName, (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        el.dropzone.classList.add('dropzone-dragging', 'border-indigo-500');
-        el.dropzoneDragOverlay.classList.remove('opacity-0', 'scale-95');
-        el.dropzoneDragOverlay.classList.add('opacity-100', 'scale-100');
-      });
-    });
-
-    ['dragleave', 'drop'].forEach(evtName => {
-      el.dropzone.addEventListener(evtName, (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (evtName === 'dragleave' && el.dropzone.contains(e.relatedTarget)) return;
-        el.dropzone.classList.remove('dropzone-dragging', 'border-indigo-500');
-        el.dropzoneDragOverlay.classList.add('opacity-0', 'scale-95');
-        el.dropzoneDragOverlay.classList.remove('opacity-100', 'scale-100');
-      });
-    });
-
-    el.dropzone.addEventListener('drop', (e) => {
-      const files = e.dataTransfer && e.dataTransfer.files;
-      if (files && files[0]) {
-        setActiveMedia(files[0], files[0].name, files[0].type);
-      }
-    });
-
-    // =========================================================================
-    // PEMUTAR AUDIO KUSTOM
-    // =========================================================================
-    el.btnPlayPause.addEventListener('click', () => {
-      if (el.hiddenAudio.paused) {
-        el.hiddenAudio.play();
-      } else {
-        el.hiddenAudio.pause();
-      }
-    });
-
-    el.hiddenAudio.addEventListener('play', () => {
-      el.iconPlayPause.setAttribute('data-lucide', 'pause');
-      lucide.createIcons({ nodes: [el.btnPlayPause] });
-    });
-
-    el.hiddenAudio.addEventListener('pause', () => {
-      el.iconPlayPause.setAttribute('data-lucide', 'play');
-      lucide.createIcons({ nodes: [el.btnPlayPause] });
-    });
-
-    el.hiddenAudio.addEventListener('loadedmetadata', () => {
-      el.audioDuration.textContent = formatSeconds(el.hiddenAudio.duration);
-    });
-
-    el.hiddenAudio.addEventListener('timeupdate', () => {
-      if (!el.hiddenAudio.duration) return;
-      const pct = (el.hiddenAudio.currentTime / el.hiddenAudio.duration) * 100;
-      el.audioProgress.value = pct;
-      el.audioCurrentTime.textContent = formatSeconds(el.hiddenAudio.currentTime);
-    });
-
-    el.audioProgress.addEventListener('input', () => {
-      if (!el.hiddenAudio.duration) return;
-      el.hiddenAudio.currentTime = (el.audioProgress.value / 100) * el.hiddenAudio.duration;
-    });
-
-    // =========================================================================
-    // PEREKAM SUARA LANGSUNG (MICROPHONE)
-    // =========================================================================
-    el.btnStartRecord.addEventListener('click', async () => {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        state.recordedChunks = [];
-        state.mediaRecorder = new MediaRecorder(stream);
-
-        state.mediaRecorder.ondataavailable = (e) => {
-          if (e.data && e.data.size > 0) state.recordedChunks.push(e.data);
-        };
-
-        state.mediaRecorder.onstop = () => {
-          stream.getTracks().forEach(t => t.stop());
-          const mime = state.mediaRecorder.mimeType || 'audio/webm';
-          const blob = new Blob(state.recordedChunks, { type: mime });
-          const timestamp = new Date().toISOString().slice(11, 19).replace(/:/g, '-');
-          setActiveMedia(blob, `rekaman_suara_${timestamp}.webm`, mime);
-        };
-
-        state.mediaRecorder.start();
-        state.isRecording = true;
-        state.recordSeconds = 0;
-        el.recordTimer.textContent = '00:00';
-        el.recordStatusText.textContent = 'Sedang merekam suara... Klik "Selesai Rekam" jika sudah.';
-        el.btnStartRecord.classList.add('hidden');
-        el.btnStopRecord.classList.remove('hidden');
-
-        el.recordVisualizer.querySelectorAll('span').forEach(bar => {
-          bar.classList.remove('bg-slate-300');
-          bar.classList.add('bg-rose-500', 'wave-bar');
-        });
-
-        state.recordInterval = setInterval(() => {
-          state.recordSeconds++;
-          el.recordTimer.textContent = formatSeconds(state.recordSeconds);
-        }, 1000);
-      } catch (err) {
-        console.error('Microphone error:', err);
-        showToast('Tidak dapat mengakses mikrofon. Pastikan izin mikrofon diaktifkan pada browser.', 'error');
-      }
-    });
-
-    el.btnStopRecord.addEventListener('click', () => {
-      if (state.mediaRecorder && state.isRecording) {
-        state.mediaRecorder.stop();
-        state.isRecording = false;
-        clearInterval(state.recordInterval);
-        el.btnStopRecord.classList.add('hidden');
-        el.btnStartRecord.classList.remove('hidden');
-        el.recordStatusText.textContent = 'Rekaman selesai dan siap ditranskrip.';
-
-        el.recordVisualizer.querySelectorAll('span').forEach(bar => {
-          bar.classList.remove('bg-rose-500', 'wave-bar');
-          bar.classList.add('bg-slate-300');
-        });
-      }
-    });
-
-    // =========================================================================
-    // AUDIO DEMO SINTETIS (TTS / WEB AUDIO SIMULATION)
-    // =========================================================================
-    el.btnDemoAudio.addEventListener('click', async () => {
-      try {
-        const sampleRate = 16000;
-        const durationSec = 2;
-        const length = sampleRate * durationSec;
-        const buffer = new ArrayBuffer(44 + length * 2);
-        const view = new DataView(buffer);
-        const writeStr = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
-        writeStr(0, 'RIFF');
-        view.setUint32(4, 36 + length * 2, true);
-        writeStr(8, 'WAVE');
-        writeStr(12, 'fmt ');
-        view.setUint32(16, 16, true);
-        view.setUint16(20, 1, true);
-        view.setUint16(22, 1, true);
-        view.setUint32(24, sampleRate, true);
-        view.setUint32(28, sampleRate * 2, true);
-        view.setUint16(32, 2, true);
-        view.setUint16(34, 16, true);
-        writeStr(36, 'data');
-        view.setUint32(40, length * 2, true);
-        for (let i = 0; i < length; i++) {
-          const val = Math.sin(2 * Math.PI * 440 * (i / sampleRate)) * 0.15 * Math.exp(-i / 12000);
-          view.setInt16(44 + i * 2, val * 0x7FFF, true);
-        }
-        const demoBlob = new Blob([buffer], { type: 'audio/wav' });
-        await setActiveMedia(demoBlob, 'demo_rapat_produk_q4.wav', 'audio/wav');
-
-        applyTranscriptResult({
-          title: 'Notulensi Rapat Perencanaan Produk Kuartal IV',
-          speakers: 'Rizqi (Product Lead), Nadia (UI/UX Designer)',
-          category: 'Transkrip Rapat Tim',
-          summary: 'Tim menyepakati peluncuran fitur transkripsi video MP4 dan ekspor dokumen otomatis pada minggu kedua bulan depan. Fokus utama diarahkan pada peningkatan kecepatan ekstraksi audio di sisi klien serta penyederhanaan antarmuka editor dokumen.',
-          transcript: `[00:00] Rizqi (Product Lead): Selamat pagi semuanya. Hari ini kita bahas target rilis fitur baru VoxDoc AI untuk kuartal keempat.\n\n[00:14] Nadia (UI/UX Designer): Pagi Rizqi. Berdasarkan masukan pengguna minggu lalu, banyak yang meminta dukungan unggah video MP4 langsung tanpa perlu konversi manual ke MP3.\n\n[00:31] Rizqi (Product Lead): Setuju. Kita akan tambahkan ekstraksi trek audio otomatis di browser agar prosesnya cepat dan hemat kuota. Selain itu, pastikan hasil transkrip bisa langsung diunduh ke format PDF dan Word dengan tata letak rapi.\n\n[00:52] Nadia (UI/UX Designer): Siap, desain editor dokumen dan pilihan ringkasan eksekutif juga sudah disesuaikan agar pengguna bisa menyunting teks sebelum mengekspornya.`
-        });
-        showToast('Contoh audio & hasil transkrip demo berhasil dimuat!', 'success');
-      } catch (err) {
-        console.error(err);
-      }
-    });
-
-    // =========================================================================
-    // INTEGRASI GEMINI API UNTUK TRANSKRIPSI & RINGKASAN
-    // =========================================================================
-    function getSummaryInstruction(style) {
-      switch (style) {
-        case 'bullets':
-          return 'Buat ringkasan eksekutif dalam bentuk 4-6 poin utama (bullet points menggunakan tanda "• ") yang padat dan informatif.';
-        case 'detailed':
-          return 'Buat ringkasan eksekutif mendalam dan terstruktur dalam 2-3 paragraf komprehensif yang mencakup latar belakang, poin pembahasan utama, dan kesimpulan.';
-        case 'action':
-          return 'Buat ringkasan yang berfokus pada daftar keputusan penting dan tindak lanjut (Action Items) menggunakan format poin "• ".';
-        case 'none':
-          return 'Kosongkan field summary (isi string kosong "").';
-        case 'brief':
-        default:
-          return 'Buat ringkasan eksekutif singkat dan padat dalam 1 paragraf (2-4 kalimat).';
-      }
-    }
-
-    function applyTranscriptResult(data) {
-      state.hasTranscript = true;
-      el.editorEmptyState.classList.add('hidden');
-      el.editorActiveArea.classList.remove('hidden');
-
-      if (data.title) el.docTitle.value = data.title;
-      if (data.speakers) el.docSpeakers.value = data.speakers;
-      if (data.category) el.docCategory.value = data.category;
-
-      const summaryStyle = el.settingSummaryStyle.value;
-      if (summaryStyle === 'none') {
-        el.summaryBox.classList.add('hidden');
-        el.docSummary.value = '';
-      } else {
-        el.summaryBox.classList.remove('hidden');
-        el.docSummary.value = data.summary || '';
-      }
-
-      if (typeof data.transcript === 'string') {
-        el.docContent.value = data.transcript;
-      }
-      updateWordCount();
-    }
-
-    async function callSecureBackend(endpoint, bodyPayload) {
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(bodyPayload)
-      });
-
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(data.error || 'Permintaan ke server gagal diproses.');
-      }
-      return data;
-    }
-
-    async function callSandboxFallback(payload, maxRetries = 3) {
-      const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=';
-      let delay = 1000;
-      for (let attempt = 0; attempt <= maxRetries; attempt++) {
-        try {
-          const response = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          if (!response.ok) {
-            if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
-              await new Promise(res => setTimeout(res, delay));
-              delay *= 2;
-              continue;
-            }
-            throw new Error('Gagal memproses permintaan AI.');
-          }
-          return await response.json();
-        } catch (err) {
-          if (attempt === maxRetries) throw err;
-          await new Promise(res => setTimeout(res, delay));
-          delay *= 2;
-        }
-      }
-    }
-
-    el.btnTranscribe.addEventListener('click', async () => {
-      if (!state.audioBase64) {
-        showToast('Silakan unggah file audio/video MP4 atau rekam suara terlebih dahulu.', 'error');
-        return;
-      }
-
-      const lang = el.settingLanguage.value;
-      const summaryStyle = el.settingSummaryStyle.value;
-      const diarization = el.settingDiarization.checked;
-
-      el.loadingOverlay.classList.remove('hidden');
-      el.loadingSubtext.textContent = 'AI sedang mendengarkan audio, mengenali pembicara, dan menyusun dokumen...';
-      el.btnTranscribe.disabled = true;
-
-      try {
-        let parsed;
-        if (!IS_SANDBOX_PREVIEW) {
-          parsed = await callSecureBackend('/api/transcribe', {
-            audioBase64: state.audioBase64,
-            mimeType: state.audioMimeType,
-            language: lang,
-            summaryStyle,
-            diarization
-          });
-        } else {
-          const langMap = {
-            auto: 'Deteksi bahasa secara otomatis sesuai bahasa yang diucapkan dalam audio.',
-            id: 'Transkripsikan dalam Bahasa Indonesia yang baik dan sesuai ejaan baku.',
-            en: 'Transcribe accurately in English.',
-            'id-en': 'Transkripsikan secara akurat mempertahankan campuran Bahasa Indonesia dan Bahasa Inggris (code-switching) sesuai ucapan asli.'
-          };
-          const speakerPrompt = diarization
-            ? 'Identifikasi dan pisahkan setiap pergantian pembicara dengan label jelas seperti "[00:12] Pembicara 1:" atau nama pembicara jika disebutkan dalam percakapan.'
-            : 'Tuliskan transkrip dalam paragraf yang rapi dengan tanda baca yang tepat tanpa pemisahan label pembicara.';
-          const systemPrompt = `Anda adalah asisten transkripsi profesional tingkat enterprise. Tugas Anda mentranskripsikan rekaman audio secara akurat, bersih, rapi, dan terstruktur.\nAturan:\n1. ${langMap[lang] || langMap.auto}\n2. ${speakerPrompt}\n3. ${getSummaryInstruction(summaryStyle)}\n4. Kembalikan output HANYA dalam format JSON valid dengan properti: "title", "speakers", "category", "summary", "transcript".`;
-
-          const result = await callSandboxFallback({
-            contents: [{
-              role: 'user',
-              parts: [
-                { text: systemPrompt },
-                { inlineData: { mimeType: state.audioMimeType, data: state.audioBase64 } }
-              ]
-            }],
-            generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
-          });
-          const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-          parsed = JSON.parse(rawText);
-        }
-
-        applyTranscriptResult(parsed);
-        showToast('Transkripsi selesai! Silakan sunting atau unduh ke PDF / Word.', 'success');
-      } catch (err) {
-        showToast(err.message || 'Terjadi kendala saat memproses transkripsi AI. Silakan coba lagi.', 'error');
-      } finally {
-        el.loadingOverlay.classList.add('hidden');
-        el.btnTranscribe.disabled = false;
-      }
-    });
-
-    // Tombol Ringkas Ulang Instan dari Teks Transkrip di Editor
-    el.btnRegenSummary.addEventListener('click', async () => {
-      const currentTranscript = (el.docContent.value || '').trim();
-      if (!currentTranscript) {
-        showToast('Tidak ada teks transkrip untuk diringkas.', 'error');
-        return;
-      }
-
-      const style = el.quickSummaryStyle.value;
-      el.btnRegenSummary.disabled = true;
-      const originalHtml = el.btnRegenSummary.innerHTML;
-      el.btnRegenSummary.innerHTML = '<i data-lucide="loader-2" class="w-3 h-3 animate-spin"></i><span>Memproses...</span>';
-      lucide.createIcons({ nodes: [el.btnRegenSummary] });
-
-      try {
-        let newSummary = '';
-        if (!IS_SANDBOX_PREVIEW) {
-          const res = await callSecureBackend('/api/summarize', {
-            transcript: currentTranscript,
-            summaryStyle: style
-          });
-          newSummary = (res.summary || '').trim();
-        } else {
-          const prompt = `Berdasarkan teks transkrip berikut, ${getSummaryInstruction(style)}\nKembalikan hanya teks ringkasannya saja tanpa pembuka tambahan.\n\nTeks Transkrip:\n${currentTranscript}`;
-          const result = await callSandboxFallback({
-            contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.3 }
-          });
-          newSummary = (result?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
-        }
-
-        if (newSummary) {
-          el.summaryBox.classList.remove('hidden');
-          el.docSummary.value = newSummary;
-          showToast('Ringkasan eksekutif berhasil diperbarui!', 'success');
-        }
-      } catch (err) {
-        showToast(err.message || 'Gagal membuat ulang ringkasan.', 'error');
-      } finally {
-        el.btnRegenSummary.disabled = false;
-        el.btnRegenSummary.innerHTML = originalHtml;
-        lucide.createIcons({ nodes: [el.btnRegenSummary] });
-      }
-    });
-
-    // Sinkronisasi visibilitas kotak ringkasan saat memilih "Tanpa Ringkasan"
-    el.settingSummaryStyle.addEventListener('change', () => {
-      if (!state.hasTranscript) return;
-      if (el.settingSummaryStyle.value === 'none') {
-        el.summaryBox.classList.add('hidden');
-      } else {
-        el.summaryBox.classList.remove('hidden');
-      }
-    });
-
-    el.docContent.addEventListener('input', updateWordCount);
-
-    // =========================================================================
-    // SALIN TEKS & EKSPOR KE WORD (.DOCX) & PDF (.PDF)
-    // =========================================================================
-    function getSafeFileName(ext) {
-      const base = (el.docTitle.value || 'Transkrip_VoxDoc_AI')
-        .trim()
-        .replace(/[^a-zA-Z0-9\s-_]/g, '')
-        .replace(/\s+/g, '_')
-        .slice(0, 60);
-      return `${base || 'Transkrip_VoxDoc_AI'}.${ext}`;
-    }
-
-    el.btnCopyText.addEventListener('click', () => {
-      const title = el.docTitle.value.trim();
-      const date = el.docDate.value.trim();
-      const speakers = el.docSpeakers.value.trim();
-      const summary = el.docSummary.value.trim();
-      const content = el.docContent.value.trim();
-
-      if (!content && !summary) {
-        showToast('Belum ada konten dokumen untuk disalin.', 'error');
-        return;
-      }
-
-      const fullText = [
-        title.toUpperCase(),
-        `Tanggal: ${date} | Pembicara: ${speakers}`,
-        '----------------------------------------',
-        summary && el.settingSummaryStyle.value !== 'none' ? `RINGKASAN EKSEKUTIF:\n${summary}\n\n` : '',
-        `ISI TRANSKRIP:\n${content}`,
-        '\n-- Dibuat dengan VOXDOC AI STUDIO BY RIZQIFADHOIL --'
-      ].filter(Boolean).join('\n');
-
-      const textarea = document.createElement('textarea');
-      textarea.value = fullText;
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
-
-      showToast('Seluruh isi dokumen berhasil disalin ke clipboard!', 'success');
-    });
-
-    // Export Word (.DOCX) menggunakan docx.js
-    el.btnExportDocx.addEventListener('click', async () => {
-      const content = (el.docContent.value || '').trim();
-      if (!content) {
-        showToast('Hasil transkrip masih kosong. Silakan lakukan transkripsi terlebih dahulu.', 'error');
-        return;
-      }
-
-      try {
-        const { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, BorderStyle } = window.docx;
-
-        const titleText = el.docTitle.value.trim() || 'Dokumen Transkripsi Audio';
-        const dateText = el.docDate.value.trim() || '-';
-        const speakersText = el.docSpeakers.value.trim() || '-';
-        const categoryText = el.docCategory.value.trim() || 'Transkrip Lengkap';
-        const summaryText = (el.docSummary.value || '').trim();
-        const includeSummary = summaryText.length > 0 && el.settingSummaryStyle.value !== 'none';
-
-        const children = [
-          new Paragraph({
-            alignment: AlignmentType.RIGHT,
-            children: [
-              new TextRun({
-                text: 'VOXDOC AI STUDIO BY RIZQIFADHOIL',
-                bold: true,
-                size: 16,
-                color: '4F46E5'
-              })
-            ],
-            spacing: { after: 120 }
-          }),
-          new Paragraph({
-            heading: HeadingLevel.HEADING_1,
-            children: [
-              new TextRun({
-                text: titleText,
-                bold: true,
-                size: 32,
-                color: '0F172A'
-              })
-            ],
-            spacing: { after: 160 }
-          }),
-          new Paragraph({
-            children: [
-              new TextRun({ text: 'Tanggal: ', bold: true, size: 20, color: '475569' }),
-              new TextRun({ text: `${dateText}   |   `, size: 20, color: '334155' }),
-              new TextRun({ text: 'Kategori: ', bold: true, size: 20, color: '475569' }),
-              new TextRun({ text: categoryText, size: 20, color: '334155' })
-            ],
-            spacing: { after: 80 }
-          }),
-          new Paragraph({
-            children: [
-              new TextRun({ text: 'Pembicara / Peserta: ', bold: true, size: 20, color: '475569' }),
-              new TextRun({ text: speakersText, size: 20, color: '334155' })
-            ],
-            border: {
-              bottom: { color: 'CBD5E1', space: 8, style: BorderStyle.SINGLE, size: 6 }
-            },
-            spacing: { after: 280 }
-          })
-        ];
-
-        if (includeSummary) {
-          children.push(
-            new Paragraph({
-              children: [
-                new TextRun({
-                  text: 'RINGKASAN EKSEKUTIF',
-                  bold: true,
-                  size: 22,
-                  color: '4338CA'
-                })
-              ],
-              spacing: { after: 100 }
-            })
-          );
-
-          summaryText.split('\n').forEach(line => {
-            if (line.trim()) {
-              children.push(
-                new Paragraph({
-                  children: [new TextRun({ text: line.trim(), size: 22, color: '1E293B' })],
-                  spacing: { after: 100 }
-                })
-              );
-            }
-          });
-
-          children.push(new Paragraph({ text: '', spacing: { after: 140 } }));
-        }
-
-        children.push(
-          new Paragraph({
-            children: [
-              new TextRun({
-                text: 'ISI TRANSKRIP LENGKAP',
-                bold: true,
-                size: 22,
-                color: '0F172A'
-              })
-            ],
-            spacing: { after: 140 }
-          })
-        );
-
-        content.split('\n').forEach(line => {
-          const trimmed = line.trim();
-          if (!trimmed) {
-            children.push(new Paragraph({ text: '', spacing: { after: 80 } }));
-            return;
-          }
-          const speakerMatch = trimmed.match(/^(\[?\d{1,2}:\d{2}(?::\d{2})?\]?\s*[^:]{1,40}:)(.*)$/);
-          if (speakerMatch) {
-            children.push(
-              new Paragraph({
-                children: [
-                  new TextRun({ text: speakerMatch[1], bold: true, size: 22, color: '312E81' }),
-                  new TextRun({ text: speakerMatch[2], size: 22, color: '1E293B' })
-                ],
-                spacing: { after: 120, line: 320 }
-              })
-            );
-          } else {
-            children.push(
-              new Paragraph({
-                children: [new TextRun({ text: trimmed, size: 22, color: '1E293B' })],
-                spacing: { after: 120, line: 320 }
-              })
-            );
-          }
-        });
-
-        const doc = new Document({
-          sections: [{ properties: {}, children }]
-        });
-
-        const blob = await Packer.toBlob(doc);
-        saveAs(blob, getSafeFileName('docx'));
-        showToast('Dokumen Word (.DOCX) berhasil diunduh!', 'success');
-      } catch (err) {
-        console.error('DOCX export error:', err);
-        showToast('Gagal mengekspor dokumen Word (.DOCX).', 'error');
-      }
-    });
-
-    // Export PDF menggunakan jsPDF
-    el.btnExportPdf.addEventListener('click', () => {
-      const content = (el.docContent.value || '').trim();
-      if (!content) {
-        showToast('Hasil transkrip masih kosong. Silakan lakukan transkripsi terlebih dahulu.', 'error');
-        return;
-      }
-
-      try {
-        const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
-        const pageWidth = pdf.internal.pageSize.getWidth();
-        const pageHeight = pdf.internal.pageSize.getHeight();
-        const margin = 18;
-        const maxWidth = pageWidth - margin * 2;
-        let y = 20;
-
-        const checkPageBreak = (neededHeight = 8) => {
-          if (y + neededHeight > pageHeight - 18) {
-            pdf.addPage();
-            y = 20;
-          }
-        };
-
-        // Header Watermark
-        pdf.setFont('helvetica', 'bold');
-        pdf.setFontSize(8.5);
-        pdf.setTextColor(79, 70, 229);
-        pdf.text('DOKUMEN TRANSKRIPSI RESMI', margin, y);
-        pdf.text('VOXDOC AI STUDIO BY RIZQIFADHOIL', pageWidth - margin, y, { align: 'right' });
-        y += 8;
-
-        // Judul Dokumen
-        pdf.setFont('helvetica', 'bold');
-        pdf.setFontSize(17);
-        pdf.setTextColor(15, 23, 42);
-        const titleLines = pdf.splitTextToSize(el.docTitle.value.trim() || 'Dokumen Transkripsi Audio', maxWidth);
-        pdf.text(titleLines, margin, y);
-        y += titleLines.length * 7 + 3;
-
-        // Metadata
-        pdf.setFont('helvetica', 'normal');
-        pdf.setFontSize(9.5);
-        pdf.setTextColor(71, 85, 105);
-        pdf.text(`Tanggal: ${el.docDate.value.trim() || '-'}   |   Kategori: ${el.docCategory.value.trim() || '-'}`, margin, y);
-        y += 5;
-        const speakerMetaLines = pdf.splitTextToSize(`Pembicara: ${el.docSpeakers.value.trim() || '-'}`, maxWidth);
-        pdf.text(speakerMetaLines, margin, y);
-        y += speakerMetaLines.length * 5 + 3;
-
-        pdf.setDrawColor(203, 213, 225);
-        pdf.line(margin, y, pageWidth - margin, y);
-        y += 8;
-
-        // Ringkasan Eksekutif (jika aktif)
-        const summaryText = (el.docSummary.value || '').trim();
-        if (summaryText && el.settingSummaryStyle.value !== 'none') {
-          checkPageBreak(16);
-          pdf.setFont('helvetica', 'bold');
-          pdf.setFontSize(10.5);
-          pdf.setTextColor(67, 56, 202);
-          pdf.text('RINGKASAN EKSEKUTIF', margin, y);
-          y += 6;
-
-          pdf.setFont('helvetica', 'normal');
-          pdf.setFontSize(10);
-          pdf.setTextColor(30, 41, 59);
-          const sumLines = pdf.splitTextToSize(summaryText, maxWidth);
-          sumLines.forEach(line => {
-            checkPageBreak(6);
-            pdf.text(line, margin, y);
-            y += 5.5;
-          });
-          y += 6;
-        }
-
-        // Isi Transkrip Lengkap
-        checkPageBreak(14);
-        pdf.setFont('helvetica', 'bold');
-        pdf.setFontSize(10.5);
-        pdf.setTextColor(15, 23, 42);
-        pdf.text('ISI TRANSKRIP LENGKAP', margin, y);
-        y += 6.5;
-
-        pdf.setFont('helvetica', 'normal');
-        pdf.setFontSize(10);
-        pdf.setTextColor(30, 41, 59);
-
-        const paragraphs = content.split('\n');
-        paragraphs.forEach(para => {
-          if (!para.trim()) {
-            y += 3.5;
-            return;
-          }
-          const wrappedLines = pdf.splitTextToSize(para, maxWidth);
-          wrappedLines.forEach(line => {
-            checkPageBreak(6);
-            pdf.text(line, margin, y);
-            y += 5.5;
-          });
-          y += 2;
-        });
-
-        // Footer Nomor Halaman & Watermark
-        const totalPages = pdf.internal.getNumberOfPages();
-        for (let i = 1; i <= totalPages; i++) {
-          pdf.setPage(i);
-          pdf.setFont('helvetica', 'normal');
-          pdf.setFontSize(8);
-          pdf.setTextColor(148, 163, 184);
-          pdf.text('VOXDOC AI STUDIO BY RIZQIFADHOIL', margin, pageHeight - 10);
-          pdf.text(`Halaman ${i} dari ${totalPages}`, pageWidth - margin, pageHeight - 10, { align: 'right' });
-        }
-
-        pdf.save(getSafeFileName('pdf'));
-        showToast('Dokumen PDF berhasil diunduh!', 'success');
-      } catch (err) {
-        console.error('PDF export error:', err);
-        showToast('Gagal mengekspor dokumen PDF.', 'error');
-      }
-    });
+    // Fallback timeout to hide loader even if onload event is delayed
+    setTimeout(hideLoader, 4500);
   </script>
 </body>
 </html>
